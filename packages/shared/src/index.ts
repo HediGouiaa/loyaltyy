@@ -169,3 +169,58 @@ export const UpdateStaffRoleSchema = z.object({
 export const JoinShopSchema = z.object({
   shopSlug: z.string().trim().min(1).max(100),
 });
+
+/**
+ * Loyalty, QR & Rewards schemas.
+ */
+export const GenerateEarnQrSchema = z.object({
+  shopSlug: z.string().trim().min(1).max(100),
+});
+
+export const GenerateRedeemQrSchema = z.object({
+  shopSlug: z.string().trim().min(1).max(100),
+  rewardId: z.string().uuid(),
+});
+
+export const ScanEarnSchema = z.object({
+  qrToken: z.string().min(1),
+  idempotencyKey: z.string().trim().min(8).max(128),
+  purchaseAmount: z.number().positive().optional(),
+});
+
+export const ScanRedeemSchema = z.object({
+  qrToken: z.string().min(1),
+  idempotencyKey: z.string().trim().min(8).max(128),
+});
+
+export const ManualAdjustSchema = z.object({
+  delta: z.number().int().refine((v) => v !== 0, 'delta must be non-zero'),
+  reason: z.string().trim().min(3).max(255),
+  idempotencyKey: z.string().trim().min(8).max(128),
+});
+
+export const CreateRewardSchema = z.object({
+  title: z.string().trim().min(2).max(120),
+  description: z.string().trim().max(500).optional(),
+  pointsCost: z.number().int().positive(),
+  imageUrl: z.string().url().optional(),
+  isActive: z.boolean().optional().default(true),
+  stock: z.number().int().nonnegative().nullable().optional(),
+});
+
+export const UpdateRewardSchema = z.object({
+  title: z.string().trim().min(2).max(120).optional(),
+  description: z.string().trim().max(500).nullable().optional(),
+  pointsCost: z.number().int().positive().optional(),
+  imageUrl: z.string().url().nullable().optional(),
+  isActive: z.boolean().optional(),
+  stock: z.number().int().nonnegative().nullable().optional(),
+});
+
+export const UpdateShopSettingsSchema = z.object({
+  pointsRuleJson: PointsRuleSchema.optional(),
+  tierThresholdsJson: TierThresholdsSchema.optional(),
+  primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  secondaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  logoUrl: z.string().url().nullable().optional(),
+});

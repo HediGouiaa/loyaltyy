@@ -1,7 +1,11 @@
-import 'dotenv/config';
+import { resolve } from 'node:path';
+import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
+
+dotenv.config();
+dotenv.config({ path: resolve(import.meta.dirname, '../../../.env') });
 
 const connectionString =
   process.env.MIGRATION_DATABASE_URL ?? process.env.DATABASE_URL ?? '';

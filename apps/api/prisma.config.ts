@@ -1,5 +1,9 @@
-import 'dotenv/config';
+import { resolve } from 'node:path';
+import dotenv from 'dotenv';
 import { defineConfig } from 'prisma/config';
+
+dotenv.config();
+dotenv.config({ path: resolve(import.meta.dirname, '../../.env') });
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',

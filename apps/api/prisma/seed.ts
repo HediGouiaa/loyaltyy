@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import dotenv from 'dotenv';
+import argon2 from 'argon2';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
@@ -17,8 +18,7 @@ const pool = new pg.Pool({ connectionString });
 const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
 async function main() {
-  // Placeholder hash for dev seed only (replaced with real Argon2id hashes in Phase 2 auth)
-  const devPlaceholderHash = '$argon2id$v=19$m=65536,t=3,p=4$devseedplaceholder$devseedplaceholder';
+  const devPlaceholderHash = await argon2.hash('Password123!', { type: argon2.argon2id });
 
   const platformAdmin = await prisma.user.upsert({
     where: { email: 'admin@loyalty.local' },

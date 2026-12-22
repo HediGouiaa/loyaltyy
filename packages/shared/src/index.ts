@@ -86,3 +86,86 @@ export type TierThresholds = z.infer<typeof TierThresholdsSchema>;
 
 export const MembershipTierSchema = z.enum(['bronze', 'silver', 'gold']);
 export type MembershipTier = z.infer<typeof MembershipTierSchema>;
+
+/**
+ * Auth schemas.
+ */
+export const RegisterSchema = z.object({
+  email: z.string().email().max(255),
+  password: z.string().min(8).max(128),
+  fullName: z.string().trim().min(1).max(120),
+  locale: LocaleSchema.optional().default('en'),
+});
+
+export const LoginSchema = z.object({
+  email: z.string().email().max(255),
+  password: z.string().min(1).max(128),
+  client: z.enum(['mobile', 'dashboard']).default('mobile'),
+  shopSlug: z.string().trim().min(1).max(100).optional(),
+});
+
+export const RefreshSchema = z.object({
+  refreshToken: z.string().min(1).optional(),
+});
+
+export const VerifyEmailSchema = z.object({
+  token: z.string().min(1),
+});
+
+export const ForgotPasswordSchema = z.object({
+  email: z.string().email().max(255),
+});
+
+export const ResetPasswordSchema = z.object({
+  token: z.string().min(1),
+  newPassword: z.string().min(8).max(128),
+});
+
+/**
+ * Shop & platform admin schemas.
+ */
+export const CreateShopSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .min(2)
+    .max(64)
+    .regex(/^[a-z0-9-]+$/, 'Slug must contain lowercase letters, numbers, and hyphens only'),
+  name: z.string().trim().min(2).max(120),
+  primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  secondaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  ownerEmail: z.string().email().max(255),
+});
+
+export const UpdateShopAdminSchema = z.object({
+  name: z.string().trim().min(2).max(120).optional(),
+  status: ShopStatusSchema.optional(),
+  primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  secondaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  logoUrl: z.string().url().nullable().optional(),
+});
+
+/**
+ * Staff schemas.
+ */
+export const InviteStaffSchema = z.object({
+  email: z.string().email().max(255),
+  role: StaffRoleSchema,
+});
+
+export const AcceptInviteSchema = z.object({
+  token: z.string().min(1),
+  fullName: z.string().trim().min(1).max(120).optional(),
+  password: z.string().min(8).max(128).optional(),
+});
+
+export const UpdateStaffRoleSchema = z.object({
+  role: StaffRoleSchema,
+});
+
+/**
+ * Member schemas.
+ */
+export const JoinShopSchema = z.object({
+  shopSlug: z.string().trim().min(1).max(100),
+});

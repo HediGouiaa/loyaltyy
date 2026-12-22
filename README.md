@@ -10,48 +10,49 @@ See [docs/PLAN.md](docs/PLAN.md) for the full architecture, data model, API list
 
 ---
 
-## Phase 1: Foundation (Current)
+## Current Status: Phase 2 (Authentication, Roles & Tenant Isolation)
 
-### Prerequisites
-- Node.js `>= 22`
-- pnpm `>= 10` (`npm install -g pnpm`)
-- Docker Desktop (for local PostgreSQL 17 & Mailpit)
+Implemented:
+- Argon2id password hashing, JWT access tokens, and rotating hashed refresh tokens with reuse detection & family revocation
+- `httpOnly` cookie + CSRF header protection for dashboard sessions; token-in-body for mobile (`SecureStore` ready)
+- Email verification, password reset (via Mailpit in local dev), and in-app account deletion (`DELETE /api/v1/auth/me`)
+- Role-Based Access Control (`platform_admin`, `owner`, `manager`, `cashier`, `customer`)
+- Two-level tenant isolation: service-layer `shop_id` checks + PostgreSQL `FORCE ROW LEVEL SECURITY` via `withTenantContext(shopId, ...)`
+- `auth`, `shops`, `staff`, and `members` modules + real PostgreSQL integration tests
 
 ### Local Setup & Verification
 
-1. **Copy environment variables:**
-   ```bash
-   cp .env.example .env
+1. **Copy environment variables & start Docker (PostgreSQL 17 + Mailpit):**
+   ```powershell
+   Copy-Item .env.example .env
+   docker compose -f infra/docker-compose.yml up -d --wait
    ```
 
-2. **Start PostgreSQL & Mailpit:**
-   ```bash
-   docker compose -f infra/docker-compose.yml up -d
-   ```
-
-3. **Install dependencies & generate Prisma client:**
-   ```bash
+2. **Install dependencies, generate Prisma client, push schema, apply RLS, and seed:**
+   ```powershell
    pnpm install
    pnpm db:generate
-   ```
-
-4. **Push schema, apply RLS policies, and seed 2 demo shops:**
-   ```bash
    pnpm --filter @loyalty/api exec prisma db push
-   docker exec -i loyalty_postgres psql -U loyalty_owner -d loyalty_db < apps/api/prisma/rls.sql
+   Get-Content apps/api/prisma/rls.sql | docker exec -i loyalty_postgres psql -U loyalty_owner -d loyalty_db
    pnpm db:seed
    ```
 
-5. **Run lint, typecheck, build, and tests:**
-   ```bash
+   Seeded demo accounts (password: `Password123!`):
+   - `admin@loyalty.local` (`platform_admin`)
+   - `owner@arabica.local` (`owner` of `arabica-house`)
+   - `owner@roastlab.local` (`owner` of `roast-lab`)
+   - `customer@loyalty.local` (`customer` with memberships in both shops)
+
+3. **Run lint, typecheck, build, and integration tests:**
+   ```powershell
    pnpm lint
    pnpm typecheck
    pnpm build
    pnpm test
    ```
 
-6. **Start the API server:**
-   ```bash
+4. **Start the API server:**
+   ```powershell
    pnpm dev:api
    ```
-   Verify health endpoint: `GET http://localhost:3000/api/v1/health` and `GET http://localhost:3000/api/v1/health/ready`.
+   Mailpit web UI (for verification/invite emails in dev): `http://localhost:8025`

@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: owner_password
       POSTGRES_DB: loyalty_db
     ports:
-      - "5433:5432"
+      - "55432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres/init-roles.sql:/docker-entrypoint-initdb.d/01-init-roles.sql:ro
